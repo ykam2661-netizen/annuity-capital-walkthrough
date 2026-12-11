@@ -1,0 +1,49 @@
+name: Deploy walkthrough to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode media
+        run: |
+          mkdir -p _site/media
+          cp index.html _site/index.html
+          touch _site/.nojekyll
+          for f in media/*.b64; do
+            out="_site/media/$(basename "$f" .b64)"
+            base64 -d "$f" > "$out"
+          done
+          for f in media/*.b64.part00; do
+            base="${f%.part00}"
+            out="_site/media/$(basename "$base" .b64)"
+            cat "$base".part* | base64 -d > "$out"
+          done
+          ls -la _site _site/media
+          cd _site && grep -oE '(src|poster)="media/[^"]*"' index.html | sed -E 's/.*="([^"]*)"/\1/' | sort -u | while read r; do test -s "$r" || { echo "MISSING $r"; exit 1; }; done
+          for f in _site/media/*; do file "$f"; done
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
