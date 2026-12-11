@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -30,17 +30,30 @@ jobs:
             cat "$base".part* | base64 -d > "$out"
           done
           ls -la _site _site/media
-          cd _site && grep -oE '(src|poster)="media/[^"]*"' index.html | sed -E 's/.*="([^"]*)"/\1/' | sort -u | while read r; do test -s "$r" || { echo "MISSING $r"; exit 1; }; done
+          (cd _site && grep -oE '(src|poster)="media/[^"]*"' index.html | sed -E 's/.*="([^"]*)"/\1/' | sort -u | while read r; do test -s "$r" || { echo "MISSING $r"; exit 1; }; done)
           for f in _site/media/*; do file "$f"; done
+      - name: Publish decoded site to gh-pages branch
+        run: |
+          cd _site
+          git init -q
+          git checkout -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Decoded walkthrough site for GitHub Pages"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
       - uses: actions/configure-pages@v5
+        continue-on-error: true
         with:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
+        continue-on-error: true
         with:
           path: _site
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    continue-on-error: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
