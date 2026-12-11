@@ -1,3 +1,33 @@
+
+<script>
+/* media loader: media files are stored base64-encoded (.b64) so they can be hosted as text; decode to blobs */
+(function(){
+  var cache={};
+  function blobUrl(ref){
+    if(!cache[ref]){
+      cache[ref]=fetch(ref+'.b64').then(function(r){return r.text();}).then(function(t){
+        var bin=atob(t.trim());var a=new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+        var type=/\.mp4$/.test(ref)?'video/mp4':'image/jpeg';
+        return URL.createObjectURL(new Blob([a],{type:type}));
+      });
+    }
+    return cache[ref];
+  }
+  function hydrate(root){
+    (root||document).querySelectorAll('[data-b64src]').forEach(function(el){
+      var ref=el.getAttribute('data-b64src');el.removeAttribute('data-b64src');
+      blobUrl(ref).then(function(u){el.setAttribute('src',u);if(el.tagName==='VIDEO'){el.load();}});
+    });
+    (root||document).querySelectorAll('[data-b64poster]').forEach(function(el){
+      var ref=el.getAttribute('data-b64poster');el.removeAttribute('data-b64poster');
+      blobUrl(ref).then(function(u){el.setAttribute('poster',u);});
+    });
+  }
+  document.addEventListener('DOMContentLoaded',function(){hydrate(document);});
+  if(document.readyState!=='loading')hydrate(document);
+})();
+</script>
 <meta charset="utf-8">
 <title>Annuity Capital System Walkthrough</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -746,7 +776,7 @@ html.laser #laser.show{opacity:1}
       <p class="lede a" style="--d:.55s">Leonard's point: a consistent pipeline only comes from a coordinated marketing effort. His only commitment to ours is the ad budget. He never touches the tech.</p>
     </div>
     <div class="phone vid a pop" style="--d:.2s;width:440px;height:782px" data-video>
-      <video src="media/leo-pipeline.mp4" poster="media/leo-pipeline.jpg" playsinline preload="metadata"></video>
+      <video data-b64src="media/leo-pipeline.mp4" data-b64poster="media/leo-pipeline.jpg" playsinline preload="metadata"></video>
       <div class="play"><span></span></div>
       <div class="tag">▶ Play with sound</div>
     </div>
@@ -765,7 +795,7 @@ html.laser #laser.show{opacity:1}
       </div>
     </div>
     <div class="phone vid a pop" style="--d:.25s;width:400px;height:711px" data-video>
-      <video src="media/leo-case.mp4" poster="media/leo-case.jpg" playsinline preload="metadata"></video>
+      <video data-b64src="media/leo-case.mp4" data-b64poster="media/leo-case.jpg" playsinline preload="metadata"></video>
       <div class="play"><span></span></div>
       <div class="tag">▶ The call</div>
     </div>
@@ -777,9 +807,9 @@ html.laser #laser.show{opacity:1}
   <div class="eyebrow a">Proof · from our clients</div>
   <h2 class="t a" style="--d:.1s">Real clients. <em>Real calendars.</em></h2>
   <div class="collage">
-    <div class="pf cal"><img src="media/proof-calendar.jpg" alt="A client's calendar packed with booked retirement calls over five weeks, names blurred"><span class="tag">A client's calendar · names blurred</span></div>
-    <div class="pf sheet"><img src="media/proof-sheet.jpg" alt="Bookings sheet: date, primary concern, investable assets, timeline and status, all booked"><span class="tag">Bookings sheet · contact details hidden</span></div>
-    <div class="pf kev"><img src="media/proof-kevin.jpg" alt="Text from Kevin, a client: just got off the call with Mr. Anderson, around $2.3M in assets, great appointment"><span class="tag">Kevin, client · right after his call</span></div>
+    <div class="pf cal"><img data-b64src="media/proof-calendar.jpg" alt="A client's calendar packed with booked retirement calls over five weeks, names blurred"><span class="tag">A client's calendar · names blurred</span></div>
+    <div class="pf sheet"><img data-b64src="media/proof-sheet.jpg" alt="Bookings sheet: date, primary concern, investable assets, timeline and status, all booked"><span class="tag">Bookings sheet · contact details hidden</span></div>
+    <div class="pf kev"><img data-b64src="media/proof-kevin.jpg" alt="Text from Kevin, a client: just got off the call with Mr. Anderson, around $2.3M in assets, great appointment"><span class="tag">Kevin, client · right after his call</span></div>
   </div>
 </section>
 
@@ -829,9 +859,9 @@ html.laser #laser.show{opacity:1}
     <div class="ours a right" style="--d:.5s">
       <div class="ph2"><i class="check" style="width:28px;height:28px"></i>Ours: live on Meta right now</div>
       <div class="ourphones">
-        <div class="phone"><video src="media/ad-original.mp4" poster="media/ad-original.jpg" muted loop playsinline preload="metadata" data-auto></video></div>
-        <div class="phone"><video src="media/ad-roth.mp4" poster="media/ad-roth.jpg" muted loop playsinline preload="metadata" data-auto></video></div>
-        <div class="phone"><video src="media/ad-var-c.mp4" poster="media/ad-var-c.jpg" muted loop playsinline preload="metadata" data-auto></video></div>
+        <div class="phone"><video data-b64src="media/ad-original.mp4" data-b64poster="media/ad-original.jpg" muted loop playsinline preload="metadata" data-auto></video></div>
+        <div class="phone"><video data-b64src="media/ad-roth.mp4" data-b64poster="media/ad-roth.jpg" muted loop playsinline preload="metadata" data-auto></video></div>
+        <div class="phone"><video data-b64src="media/ad-var-c.mp4" data-b64poster="media/ad-var-c.jpg" muted loop playsinline preload="metadata" data-auto></video></div>
       </div>
       <div class="oklist">
         <div><i></i>Teach one idea a retiree already wonders about</div>
@@ -878,19 +908,19 @@ html.laser #laser.show{opacity:1}
   <div class="flow">
     <div class="fpanel a" style="--d:.25s">
       <div class="pn">Page 1</div><h3>Landing</h3>
-      <div class="shot"><img src="media/ncr-mobile-preview.jpg" alt="Application, question 1 of 4: are you currently retired?"></div>
+      <div class="shot"><img data-b64src="media/ncr-mobile-preview.jpg" alt="Application, question 1 of 4: are you currently retired?"></div>
       <ul><li><span><b>Screens.</b> Retired? Timeline, assets, age, biggest concern.</span></li><li class="r"><span>Below your asset floor? A polite DQ page. <b>Never your calendar.</b></span></li></ul>
     </div>
     <div class="farrow" style="--d:.6s"><i></i></div>
     <div class="fpanel a" style="--d:.55s">
       <div class="pn">Page 2</div><h3>Scheduling</h3>
-      <div class="shot"><img src="media/ncr-booking-v3-1-top.jpg" alt="Booking page: pick a time for your free retirement review"></div>
+      <div class="shot"><img data-b64src="media/ncr-booking-v3-1-top.jpg" alt="Booking page: pick a time for your free retirement review"></div>
       <ul><li><span><b>Books.</b> They pick a time straight on your calendar.</span></li><li><span>The $15 gift card sits right under the times.</span></li></ul>
     </div>
     <div class="farrow" style="--d:.9s"><i></i></div>
     <div class="fpanel a" style="--d:.85s">
       <div class="pn">Page 3</div><h3>Thank-you</h3>
-      <div class="shot"><img src="media/ncr-iphone-after-booking-1-top.jpg" alt="Thank-you page: your call is not confirmed yet, reply YES to our text"></div>
+      <div class="shot"><img data-b64src="media/ncr-iphone-after-booking-1-top.jpg" alt="Thank-you page: your call is not confirmed yet, reply YES to our text"></div>
       <ul><li><span><b>Warms up.</b> “Your call is not confirmed yet.” Reply YES.</span></li><li><span>The VSL plays right here.</span></li></ul>
     </div>
   </div>
@@ -901,7 +931,7 @@ html.laser #laser.show{opacity:1}
   <div class="eyebrow a">Step 2 · On the thank-you page</div>
   <h2 class="t a" style="--d:.1s">The video that <em>sells showing up</em></h2>
   <div class="vslwrap">
-    <div class="phone vid a pop" style="--d:.2s" data-video><video src="media/vsl.mp4" poster="media/vsl-thumb.jpg" playsinline preload="metadata"></video><div class="play"><span></span></div><div class="tag">▶ Watch the VSL</div></div>
+    <div class="phone vid a pop" style="--d:.2s" data-video><video data-b64src="media/vsl.mp4" data-b64poster="media/vsl-thumb.jpg" playsinline preload="metadata"></video><div class="play"><span></span></div><div class="tag">▶ Watch the VSL</div></div>
     <div class="chap">
       <p class="a" style="--d:.3s;font-size:27px;line-height:1.4;color:var(--grey);margin:0 0 10px">Plays right after they book. It teaches first, so a retiree arrives already trusting you.</p>
       <div class="a left" style="--d:.4s"><span>01</span><b>Why the first years of retirement matter most</b></div>
@@ -933,8 +963,8 @@ html.laser #laser.show{opacity:1}
       <div class="card yes a left" style="--d:.7s"><span class="yn">YES</span><div><h3>Locks it in</h3><p>They tap Yes on the invite, and it's on their calendar.</p></div></div>
     </div>
     <div class="confshots">
-      <div class="a pop" style="--d:.5s"><div class="shot"><img src="media/ncr-email-demo-2-open-email-tap-yes.jpg" alt="Open the invite email and tap Yes"></div><div class="cap">Tap Yes on the invite</div></div>
-      <div class="a pop" style="--d:.7s"><div class="shot"><img src="media/ncr-email-demo-3-on-calendar.jpg" alt="The call now shows on the retiree's calendar"></div><div class="cap">On their calendar</div></div>
+      <div class="a pop" style="--d:.5s"><div class="shot"><img data-b64src="media/ncr-email-demo-2-open-email-tap-yes.jpg" alt="Open the invite email and tap Yes"></div><div class="cap">Tap Yes on the invite</div></div>
+      <div class="a pop" style="--d:.7s"><div class="shot"><img data-b64src="media/ncr-email-demo-3-on-calendar.jpg" alt="The call now shows on the retiree's calendar"></div><div class="cap">On their calendar</div></div>
     </div>
   </div>
 </section>
