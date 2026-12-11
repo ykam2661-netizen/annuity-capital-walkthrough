@@ -5,7 +5,19 @@
   var cache={};
   function blobUrl(ref){
     if(!cache[ref]){
-      cache[ref]=fetch(ref+'.b64').then(function(r){return r.text();}).then(function(t){
+      cache[ref]=fetch(ref+'.b64').then(function(r){
+          if(r.ok) return r.text();
+          /* large files are stored as numbered parts */
+          var parts=[];
+          function next(i){
+            var n=(i<10?'0':'')+i;
+            return fetch(ref+'.b64.part'+n).then(function(rr){
+              if(!rr.ok) return parts.join('');
+              return rr.text().then(function(t){parts.push(t);return next(i+1);});
+            });
+          }
+          return next(0);
+        }).then(function(t){
         var bin=atob(t.trim());var a=new Uint8Array(bin.length);
         for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
         var type=/\.mp4$/.test(ref)?'video/mp4':'image/jpeg';
