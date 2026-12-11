@@ -19,6 +19,9 @@ jobs:
         run: |
           mkdir -p _site/media
           cp index.html _site/index.html
+          # gh-pages copy: media served via jsDelivr (video/mp4) so the deck also plays through raw.githack.com
+          sed 's#"media/#"https://cdn.jsdelivr.net/gh/ykam2661-netizen/annuity-capital-walkthrough@gh-pages/media/#g' index.html > _site/index.html
+          cp index.html _site/original-relative.html
           touch _site/.nojekyll
           for f in media/*.b64; do
             out="_site/media/$(basename "$f" .b64)"
